@@ -2,7 +2,7 @@ const path = require("path");
 
 let envToken = "";
 try {
-  envToken = require("../../config.priv").token;
+  envToken = require("../config.priv").token;
 } catch { }
 
 let iwaraExecutionMode = "auto";
@@ -18,8 +18,8 @@ if (modeArg) {
 
 module.exports = {
   port: 9789,
-  pathRunningUrls: path.join(__dirname, "../../running-urls.txt"),
-  pathHistoryLog: path.join(__dirname, "../../history.log"),
+  pathRunningUrls: path.join(__dirname, "../running-urls.txt"),
+  pathHistoryLog: path.join(__dirname, "../history.log"),
   VIDEO_QUEUE_MODE: false,
   token: envToken,
   WAIT_FOR_BROWSER_PROXY: false,

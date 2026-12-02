@@ -1,5 +1,5 @@
 const async = require("async");
-const { exec } = require("child_process");
+const { execFile } = require("child_process");
 const fs = require("fs");
 const { getVideoUrl } = require("./iwaraClient");
 const {
@@ -133,8 +133,15 @@ function play(url, pageUrl, token, isLoadFromHistory) {
       output("Current playing url: ", currentPlayingUrl);
 
       let timeCount = 0;
-      const process = exec(
-        `mpv "${execUrl}" --fs --ytdl-format="bestvideo[height<=?2440]+bestaudio/best" --pause`,
+      const mpvProcess = execFile(
+        "mpv",
+        [
+          execUrl,
+          "--fs",
+          "--ytdl-format=bestvideo[height<=?2440]+bestaudio/best",
+          "--pause",
+        ],
+        { windowsHide: false },
         async (error, stdout, stderr) => {
           previousUrl = currentPlayingUrl;
           currentPlayingUrl = "";
@@ -153,7 +160,7 @@ function play(url, pageUrl, token, isLoadFromHistory) {
           );
 
           if (error) {
-            if (!process.killed) {
+            if (!mpvProcess.killed) {
               output(`Error: ${error.message.split("\n")[0]}`);
               output(`Try requesting again`);
               if (countError++ < 2) {
@@ -181,7 +188,7 @@ function play(url, pageUrl, token, isLoadFromHistory) {
 
       let timeReloaded = 7;
       let isSmooth = false;
-      process.stdout.on("data", (data) => {
+      mpvProcess.stdout.on("data", (data) => {
         if (data.includes("[gpu]")) isSmooth = true;
         else if (data) timeReloaded = 15;
       });
@@ -194,7 +201,7 @@ function play(url, pageUrl, token, isLoadFromHistory) {
       outputRealtime("");
       clearPreviousLine();
       if (!isSmooth && autoReloadMode) {
-        process.kill();
+        mpvProcess.kill();
       }
     };
     execMpv();
@@ -202,7 +209,7 @@ function play(url, pageUrl, token, isLoadFromHistory) {
 
   if (isLoadFromHistory) {
     commandQueue.push(command);
-    process.stdout.write("\r\x1b[k---From History---\r\n");
+    process.stdout.write("\r\x1b[K---From History---\r\n");
   } else {
     if (VIDEO_QUEUE_MODE) {
       commandQueue.push(command);

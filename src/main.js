@@ -18,7 +18,7 @@ require("./services/browserRequestProxy"); // This require is for side effects, 
 
 const app = express();
 
-app.use(express.static(path.join(__dirname, "../../public")));
+app.use(express.static(path.join(__dirname, "../public")));
 
 app.use(express.urlencoded({ extended: true }));
 app.use(express.json());
@@ -40,7 +40,7 @@ function resumeRunningUrls() {
   }
   const runningUrls = fs.readFileSync(pathRunningUrls).toString();
   if (runningUrls) {
-    let urls = runningUrls.split("\n");
+    let urls = runningUrls.split(/\r?\n/).map((u) => u.trim()).filter(Boolean);
     urls = urls.filter((url, index) => urls.indexOf(url) === index);
     for (const url of urls) {
       if (url) {

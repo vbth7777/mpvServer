@@ -2,7 +2,7 @@
 
 const express = require("express");
 const router = express.Router();
-const { exec } = require("child_process");
+const { execFile } = require("child_process");
 const fs = require("fs");
 const mpvPlayer = require("../services/mpvPlayer");
 const { pathHistoryLog } = require("../config");
@@ -11,8 +11,20 @@ router.post("/async-run", (req, res) => {
   const url = req.body.url;
   if (url) {
     console.log(url);
-    exec(
-      `mpv "${url}" --fs --ytdl-format="bestvideo[height<=?2440]+bestaudio/best" --pause `,
+    execFile(
+      "mpv",
+      [
+        url,
+        "--fs",
+        "--ytdl-format=bestvideo[height<=?2440]+bestaudio/best",
+        "--pause",
+      ],
+      { windowsHide: false },
+      (err) => {
+        if (err) {
+          console.error("Error running mpv:", err.message);
+        }
+      },
     );
   }
   res.sendStatus(200);
@@ -53,7 +65,7 @@ router.get("/history", (req, res) => {
       }
       return res.status(500).send("Error reading history log.");
     }
-    const urls = data.split("\n").filter(line => line.trim() !== "");
+    const urls = data.split(/\r?\n/).filter(line => line.trim() !== "");
     res.json(urls);
   });
 });

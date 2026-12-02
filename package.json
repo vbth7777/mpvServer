@@ -4,7 +4,7 @@
   "description": "",
         "main": "src/main.js",
   "scripts": {
-    "start": "./scripts/start.sh",
+    "start": "node src/main.js",
     "test": "echo \"Error: no test specified\" && exit 1"
   },
   "author": "",

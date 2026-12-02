@@ -17,7 +17,7 @@ function outputRealtime(content) {
 }
 function clearPreviousLine(count) {
   for (let i = 0; i < count; i++) {
-    process.stdout.write("\r\x1b[k");
+    process.stdout.write("\r\x1b[K");
   }
 }
 function sleep(ms) {
